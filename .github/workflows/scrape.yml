@@ -1,0 +1,59 @@
+name: Update Gabriel dataset
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+concurrency: gabriel-update
+
+jobs:
+  scrape:
+    if: github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Update dataset and README
+        run: node src/gabriel.js
+
+      - name: Commit changes
+        run: |
+          git add -- datasets/gabriel.json README.md
+          if git diff --cached --quiet; then
+            echo 'No changes.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update Gabriel dataset'
+          git push
+
+      - name: Prepare map
+        run: |
+          mkdir -p _site/datasets
+          cp index.html _site/
+          cp datasets/gabriel.json _site/datasets/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: scrape
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
