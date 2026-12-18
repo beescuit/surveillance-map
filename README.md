@@ -10,7 +10,7 @@ Currently, we only have one scraper for cameras run by [Gabriel](https://www.gab
 There are currently **11,328 unique camera locations** in this dataset, last updated on **17-12-2026**.
 <!-- gabriel:end -->
 
-[Download the dataset (JSON)](datasets/gabriel.json)<!-- map:start --><!-- map:end -->
+[Download the dataset (JSON)](datasets/gabriel.json)<!-- map:start --> · [Explore the interactive map](https://beescuit.github.io/surveillance-map/)<!-- map:end -->
 
 The scraper checks [Gabriel’s public map data](https://mapa-atuacao.gabriel.com.br/locations.fixed.json) daily. Each location is counted once, even if more than one camera shares the same coordinates.
 
